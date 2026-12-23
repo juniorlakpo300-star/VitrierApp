@@ -1,16 +1,7 @@
-const galleryItems = [
-  { title:'Fenêtre panoramique noire', category:'fenetre', img:'https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80' },
-  { title:'Balcon verre transparent', category:'balcon', img:'https://images.unsplash.com/photo-1604014237800-1c9102c219da?auto=format&fit=crop&w=900&q=80' },
-  { title:'Vitrine commerciale premium', category:'vitrine', img:'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80' },
-  { title:'Escalier garde-corps moderne', category:'garde-corps', img:'https://images.unsplash.com/photo-1519710164239-da123dc03ef4?auto=format&fit=crop&w=900&q=80' }
-];
-
-const products = [
-  {id:1,name:'Fenêtre Luxe Thermique',category:'fenetre',price:850000,options:'Double vitrage, cadre aluminium noir',description:'Isolation thermique performante et style minimaliste.',img:galleryItems[0].img},
-  {id:2,name:'Balcon SkyGlass',category:'balcon',price:3200000,options:'Verre feuilleté sécurité, finition dorée',description:'Balcon contemporain avec haute transparence.',img:galleryItems[1].img},
-  {id:3,name:'Vitrine Pro Secure',category:'vitrine',price:2400000,options:'Anti-effraction, traitement anti-UV',description:'Parfait pour boutiques et espaces commerciaux.',img:galleryItems[2].img},
-  {id:4,name:'Garde-corps Crystal Line',category:'garde-corps',price:1800000,options:'Verre trempé 10 mm, fixation inox',description:'Sécurité et élégance pour escaliers et terrasses.',img:galleryItems[3].img}
-];
+const { esc, safeImg } = Store;
+let content = Store.merge(null);
+let galleryItems = content.gallery;
+let products = content.products;
 
 const $ = (selector) => document.querySelector(selector);
 const gallery = $('#gallery');
@@ -35,8 +26,8 @@ function formatFcfa(value) {
 function renderGallery() {
   gallery.innerHTML = galleryItems.map(item => `
     <article class="gallery-item glass">
-      <img src="${item.img}" alt="${item.title}" loading="lazy" />
-      <h3>${item.title}</h3>
+      <img src="${esc(safeImg(item.img))}" alt="${esc(item.title)}" loading="lazy" />
+      <h3>${esc(item.title)}</h3>
     </article>`).join('');
 }
 
@@ -64,13 +55,13 @@ function renderProducts() {
   emptyProducts.hidden = filtered.length !== 0;
   productList.innerHTML = filtered.map(product => `
     <article class="product-card glass">
-      <img src="${product.img}" alt="${product.name}" loading="lazy" />
-      <h3>${product.name}</h3>
-      <p>${product.description}</p>
+      <img src="${esc(safeImg(product.img))}" alt="${esc(product.name)}" loading="lazy" />
+      <h3>${esc(product.name)}</h3>
+      <p>${esc(product.description)}</p>
       <strong>${formatFcfa(product.price)}</strong>
-      <p><small>${product.options}</small></p>
+      <p><small>${esc(product.options)}</small></p>
       <div class="product-actions">
-        <button class="btn btn-glass" type="button" data-details="${product.id}">Détails</button>
+        <button class="btn btn-glass" type="button" data-details="${Number(product.id)}">Détails</button>
         <a href="#devis" class="btn btn-primary">Demander un devis</a>
       </div>
     </article>`).join('');
@@ -80,12 +71,12 @@ function openDetails(id) {
   const product = products.find(item => item.id === id);
   if (!product) return;
   dialogContent.innerHTML = `
-    <img src="${product.img}" alt="${product.name}" />
-    <span class="eyebrow">${product.category.replace('-', ' ')}</span>
-    <h2>${product.name}</h2>
-    <p>${product.description}</p>
+    <img src="${esc(safeImg(product.img))}" alt="${esc(product.name)}" />
+    <span class="eyebrow">${esc(product.category.replace('-', ' '))}</span>
+    <h2>${esc(product.name)}</h2>
+    <p>${esc(product.description)}</p>
     <p><strong>Prix indicatif :</strong> ${formatFcfa(product.price)}</p>
-    <p><strong>Options :</strong> ${product.options}</p>
+    <p><strong>Options :</strong> ${esc(product.options)}</p>
     <a href="#devis" class="btn btn-primary" id="dialogQuote">Demander un devis</a>
   `;
   dialog.showModal();
@@ -156,7 +147,7 @@ aiForm.addEventListener('submit', async event => {
 
   aiResult.innerHTML = `
     <article class="glass"><span class="eyebrow">ANALYSE</span><h3>Votre profil</h3><p>${homeType}, espace ${space.toLowerCase()}, style ${style.toLowerCase()}, budget ${formatFcfa(budget)}.</p><p>${insight}</p></article>
-    ${recommended.map(item => `<article class="glass"><span class="eyebrow">SUGGESTION</span><h3>${item.name}</h3><p>${item.description}</p><strong>${formatFcfa(item.price)}</strong></article>`).join('')}
+    ${recommended.map(item => `<article class="glass"><span class="eyebrow">SUGGESTION</span><h3>${esc(item.name)}</h3><p>${esc(item.description)}</p><strong>${formatFcfa(item.price)}</strong></article>`).join('')}
   `;
 });
 
@@ -178,18 +169,50 @@ function renderSavedQuote() {
   try {
     const quote = JSON.parse(raw);
     savedQuote.hidden = false;
-    savedQuote.innerHTML = `<strong>Dernière demande enregistrée</strong><p>${quote.name} • ${quote.phone}</p><small>${new Date(quote.createdAt).toLocaleString('fr-FR')}</small>`;
+    savedQuote.innerHTML = `<strong>Dernière demande enregistrée</strong><p>${esc(quote.name)} • ${esc(quote.phone)}</p><small>${new Date(quote.createdAt).toLocaleString('fr-FR')}</small>`;
   } catch {
     localStorage.removeItem('vitrier_last_quote');
   }
 }
 
+const LABELS = { devis: 'Demande de devis', 'rendez-vous': 'Demande de rendez-vous', depannage: 'Demande de dépannage' };
+
+// Envoie la demande à la boîte de réception et propose toujours WhatsApp pour prévenir tout de suite.
+async function sendRequest(form, status, data) {
+  const button = form.querySelector('[type="submit"]');
+  button.disabled = true;
+  status.textContent = 'Envoi en cours…';
+  let sent = false;
+  try {
+    const response = await fetch('api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    sent = response.ok;
+  } catch { sent = false; }
+  button.disabled = false;
+
+  const lines = [LABELS[data.type], `Nom : ${data.name}`, `Téléphone : ${data.phone}`,
+    data.place && `Quartier : ${data.place}`, data.date && `Date : ${data.date} ${data.slot || ''}`, data.message].filter(Boolean);
+  const link = document.createElement('a');
+  link.href = `https://wa.me/${String(content.contact.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(lines.join('\n'))}`;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.className = 'btn btn-glass whatsapp-send';
+  link.textContent = sent ? 'Prévenir aussi sur WhatsApp' : 'Envoyer par WhatsApp';
+  status.replaceChildren(sent ? 'Demande envoyée. Merci ! ' : 'L’envoi n’a pas abouti. Utilisez WhatsApp : ', link);
+  if (sent) form.reset();
+}
+
 quoteForm.addEventListener('submit', event => {
   event.preventDefault();
-  saveQuote();
-  quoteStatus.textContent = 'Demande enregistrée sur cet appareil.';
+  const quote = saveQuote();
   renderSavedQuote();
-  quoteForm.reset();
+  sendRequest(quoteForm, quoteStatus, { ...quote, type: 'devis' });
+});
+
+const serviceForm = $('#serviceForm');
+$('#serviceDate').min = new Date().toISOString().slice(0, 10);
+serviceForm.addEventListener('submit', event => {
+  event.preventDefault();
+  sendRequest(serviceForm, $('#serviceStatus'), Object.fromEntries(new FormData(serviceForm)));
 });
 
 $('#closeDialog').addEventListener('click', () => dialog.close());
@@ -206,6 +229,40 @@ document.querySelectorAll('.nav a').forEach(link => link.addEventListener('click
 }));
 $('#year').textContent = new Date().getFullYear();
 
-renderGallery();
-renderProducts();
+function renderContent() {
+  const { hero, commitment, about, testimonials, contact } = content;
+  $('[data-c="chip"]').textContent = hero.chip;
+  $('.hero h1').firstChild.textContent = `${hero.titleStart} `;
+  $('.hero h1 span').textContent = hero.titleAccent;
+  $('.hero-lead').textContent = hero.lead;
+  $('.hero-visual img').src = safeImg(hero.img);
+  $('.hero-card h2').textContent = commitment.title;
+  $('.hero-card ul').innerHTML = commitment.items.map(item => `<li>${esc(item)}</li>`).join('');
+  $('.about-card p').textContent = about.text;
+  $('.testimonials').hidden = testimonials.length === 0;
+  $('.testimonials .cards').innerHTML = testimonials.map(item => `<article class="glass"><p>“${esc(item.text)}”</p><strong>${esc(item.author)}</strong></article>`).join('');
+  const digits = value => String(value).replace(/\D/g, '');
+  $('[data-c="whatsapp"]').href = `https://wa.me/${digits(contact.whatsapp)}`;
+  $('[data-c="phone"]').href = `tel:+${digits(contact.phone)}`;
+  $('[data-c="phone"] strong').textContent = contact.phone;
+  $('[data-c="phone2"]').hidden = !digits(contact.phone2);
+  $('[data-c="phone2"]').href = `tel:+${digits(contact.phone2)}`;
+  $('[data-c="phone2"] strong').textContent = contact.phone2;
+  $('[data-c="address"]').textContent = contact.address;
+  $('.address').hidden = !contact.address;
+  $('[data-c="email"]').hidden = !contact.email;
+  $('[data-c="email"]').textContent = contact.email;
+  $('[data-c="email"]').href = `mailto:${contact.email}`;
+  $('[data-c="maps"]').href = /^https:\/\//.test(contact.maps) ? contact.maps : 'https://maps.google.com';
+  renderGallery();
+  renderProducts();
+}
+
+renderContent();
 renderSavedQuote();
+Store.load().then(result => {
+  content = result.content;
+  galleryItems = content.gallery;
+  products = content.products;
+  renderContent();
+});
