@@ -1,4 +1,5 @@
-import { put, list, del } from '@vercel/blob';
+import { list, del } from '@vercel/blob';
+import { save, read } from './_storage.js';
 import { isConfigured, guard } from './_lib.js';
 
 // Chaque publication crée un nouveau fichier (pas de cache périmé) ; on garde les 10 dernières versions.
@@ -24,9 +25,7 @@ export default async function handler(req, res) {
       const [latest] = await versions();
       let content = null;
       if (latest) {
-        const response = await fetch(latest.url);
-        if (!response.ok) throw new Error(`Lecture impossible (${response.status})`);
-        content = await response.json();
+        content = JSON.parse((await read(latest.url)).body.toString('utf8'));
       }
       return res.status(200).json({ configured: true, content });
     }
@@ -35,7 +34,7 @@ export default async function handler(req, res) {
     if (req.body?.verify) return res.status(200).json({ ok: true });
     const content = req.body?.content;
     if (!isValid(content)) return res.status(400).json({ error: 'Contenu invalide ou trop volumineux.' });
-    await put(`content/${Date.now()}.json`, JSON.stringify(content), { access: 'public', contentType: 'application/json', addRandomSuffix: true });
+    await save(`content/${Date.now()}.json`, JSON.stringify(content), 'application/json');
     const old = (await versions()).slice(10);
     if (old.length) await del(old.map(blob => blob.url));
     return res.status(200).json({ ok: true });

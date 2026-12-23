@@ -213,6 +213,9 @@ function renderContent() {
   $('[data-c="whatsapp"]').href = `https://wa.me/${digits(contact.whatsapp)}`;
   $('[data-c="phone"]').href = `tel:+${digits(contact.phone)}`;
   $('[data-c="phone"] strong').textContent = contact.phone;
+  $('[data-c="phone2"]').hidden = !digits(contact.phone2);
+  $('[data-c="phone2"]').href = `tel:+${digits(contact.phone2)}`;
+  $('[data-c="phone2"] strong').textContent = contact.phone2;
   $('[data-c="maps"]').href = /^https:\/\//.test(contact.maps) ? contact.maps : 'https://maps.google.com';
   renderGallery();
   renderProducts();

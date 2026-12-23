@@ -1,4 +1,4 @@
-# VitrierApp
+# VitrierApp — Vitrerie RAMANE
 
 Application web mobile-first pour un vitrier professionnel (vitres, fenêtres, balcons, garde-corps).
 

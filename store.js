@@ -6,7 +6,7 @@ window.Store = (() => {
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
   // Seules des adresses d'images inoffensives sont acceptées.
-  const safeImg = url => /^(https:\/\/|images\/|data:image\/(webp|jpeg|png);base64,)/.test(url || '') ? url : 'images/hero.webp';
+  const safeImg = url => /^(https:\/\/|images\/|api\/media\?p=images\/|data:image\/(webp|jpeg|png);base64,)/.test(url || '') ? url : 'images/hero.webp';
 
   // Complète un contenu partiel ou ancien avec les valeurs de départ.
   function merge(content) {

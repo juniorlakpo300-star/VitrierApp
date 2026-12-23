@@ -12,7 +12,7 @@ window.DEFAULT_CONTENT = {
     items: ['Conseil adapté à votre espace', 'Solutions de vitrage et sécurité', 'Finitions pensées pour votre intérieur', 'Suivi de votre demande']
   },
   about: {
-    text: 'Vitrier Prestige accompagne les particuliers et professionnels avec des solutions verrières modernes, sécurisées et esthétiques.'
+    text: 'Vitrerie RAMANE accompagne les particuliers et professionnels avec des solutions verrières modernes, sécurisées et esthétiques.'
   },
   gallery: [
     { title: 'Fenêtre panoramique noire', category: 'fenetre', img: 'images/fenetre.webp' },
@@ -31,5 +31,5 @@ window.DEFAULT_CONTENT = {
     { text: 'Installation rapide, équipe sérieuse.', author: 'Karim T.' },
     { text: 'Notre balcon en verre a totalement changé la façade.', author: 'Salma R.' }
   ],
-  contact: { phone: '+212 6 00 00 00 00', whatsapp: '212600000000', maps: 'https://maps.google.com' }
+  contact: { phone: '+225 07 07 55 85 06', phone2: '+225 05 05 68 10 91', whatsapp: '2250707558506', maps: 'https://maps.google.com' }
 };

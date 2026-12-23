@@ -1,5 +1,5 @@
-import { put } from '@vercel/blob';
 import { guard } from './_lib.js';
+import { save, isPrivate } from './_storage.js';
 
 // Le type réel est vérifié sur les premiers octets, pas sur ce qu'annonce le navigateur.
 function detect(buffer) {
@@ -16,8 +16,8 @@ export default async function handler(req, res) {
     const buffer = Buffer.from(String(req.body?.data || ''), 'base64');
     const type = detect(buffer);
     if (!type || buffer.length > 3_000_000) return res.status(400).json({ error: 'Image refusée (format ou taille).' });
-    const blob = await put(`images/${Date.now()}.${type[0]}`, buffer, { access: 'public', contentType: type[1], addRandomSuffix: true });
-    return res.status(200).json({ url: blob.url });
+    const blob = await save(`images/${Date.now()}.${type[0]}`, buffer, type[1]);
+    return res.status(200).json({ url: isPrivate(blob.url) ? `api/media?p=${blob.pathname}` : blob.url });
   } catch (error) {
     console.error(error);
     return res.status(500).json({ error: 'Envoi impossible.' });

@@ -38,6 +38,30 @@
     return canvas.toDataURL('image/webp', 0.8);
   }
 
+  async function store(file) {
+    const url = await compress(file);
+    return mode === 'online' ? (await api('api/upload', { data: url.split(',')[1] })).url : url;
+  }
+
+  function photoBatch() {
+    const input = h('input', { type: 'file', accept: 'image/*', multiple: true });
+    input.addEventListener('change', async () => {
+      const files = [...input.files];
+      let added = 0;
+      for (const [index, file] of files.entries()) {
+        status(`Ajout de la photo ${index + 1} sur ${files.length}…`);
+        try {
+          draft.gallery.push({ title: 'Nouvelle réalisation', category: 'fenetre', img: await store(file) });
+          added += 1;
+        } catch (error) { console.warn(error); }
+      }
+      if (added) changed();
+      render();
+      status(`${added} photo(s) ajoutée(s) sur ${files.length}. ${added ? 'Donnez-leur un titre puis enregistrez.' : ''}`);
+    });
+    return h('label', { className: 'glass item' }, 'Ajouter plusieurs photos à la fois', input);
+  }
+
   function field(label, object, key, { type = 'text', options } = {}) {
     let input;
     if (type === 'textarea') input = h('textarea', { rows: 3 });
@@ -60,9 +84,8 @@
       if (!file.files[0]) return;
       try {
         status('Préparation de l’image…');
-        let url = await compress(file.files[0]);
-        if (mode === 'online') url = (await api('api/upload', { data: url.split(',')[1] })).url;
-        set(url);
+        set(await store(file.files[0]));
+        status('Photo ajoutée : n’oubliez pas d’enregistrer.');
       } catch (error) {
         status(`Image non ajoutée : ${error.message || 'format non pris en charge'}`);
       }
@@ -108,7 +131,7 @@
     });
     const add = h('button', { type: 'button', className: 'btn btn-glass add', textContent: config.add,
       onclick: () => { items.push(config.create()); changed(); render(); $('#panel article:last-of-type').scrollIntoView({ block: 'center' }); } });
-    return [add, ...cards];
+    return [add, key === 'gallery' && photoBatch(), ...cards].filter(Boolean);
   }
 
   function group(title, ...fields) {
@@ -128,7 +151,8 @@
   }
 
   function renderContact() {
-    return [group('Coordonnées', field('Téléphone affiché', draft.contact, 'phone', { type: 'tel' }),
+    return [group('Coordonnées', field('Téléphone 1', draft.contact, 'phone', { type: 'tel' }),
+      field('Téléphone 2 (facultatif)', draft.contact, 'phone2', { type: 'tel' }),
       field('Numéro WhatsApp (avec indicatif, ex. 225…)', draft.contact, 'whatsapp', { type: 'tel' }),
       field('Lien Google Maps (https://…)', draft.contact, 'maps', { type: 'url' }))];
   }

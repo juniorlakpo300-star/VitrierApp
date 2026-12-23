@@ -2,9 +2,9 @@
 .admin h1 { font-size:clamp(2rem,5vw,3.2rem); margin:.4rem 0; }
 .login { max-width:420px; display:grid; gap:1rem; padding:1.6rem; margin-top:1.5rem; }
 .tabs { display:flex; flex-wrap:wrap; gap:.5rem; margin:1.4rem 0; }
-.tabs button { font:600 .88rem var(--sans); color:var(--text); cursor:pointer; padding:.65rem 1.1rem; border-radius:var(--r-pill); border:1px solid var(--glass-border); background:rgba(255,255,255,.6); box-shadow:0 5px 14px rgba(29,86,120,.12), inset 0 1px 0 #fff; transition:transform .2s ease; }
+.tabs button { font:600 .88rem var(--sans); color:var(--text); cursor:pointer; padding:.65rem 1.1rem; border-radius:var(--r-pill); border:1px solid var(--glass-border); background:rgba(255,255,255,.6); box-shadow:0 5px 14px rgba(22,34,62,.12), inset 0 1px 0 #fff; transition:transform .2s ease; }
 .tabs button:hover { transform:translateY(-2px); }
-.tabs button.active { color:#fff; background:linear-gradient(135deg,var(--lagoon),var(--lagoon-deep)); }
+.tabs button.active { color:#fff; background:linear-gradient(135deg,var(--blue),var(--blue-deep)); }
 #panel { display:grid; gap:1rem; }
 .item { padding:1.2rem; }
 .item h2 { font-size:1.4rem; }
@@ -13,7 +13,7 @@
 .item-fields { display:grid; grid-template-columns:repeat(2,1fr); gap:.9rem; }
 .item-fields .full { grid-column:1/-1; }
 .image-field { display:grid; grid-template-columns:220px 1fr; gap:1rem; align-items:center; }
-.image-field > img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:var(--r-inner); box-shadow:0 10px 24px rgba(29,86,120,.2); }
+.image-field > img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:var(--r-inner); box-shadow:0 10px 24px rgba(22,34,62,.2); }
 .image-field > div { display:grid; gap:.7rem; min-width:0; }
 .add { justify-self:start; }
 .backup { display:flex; flex-wrap:wrap; gap:.8rem; }
