@@ -32,3 +32,9 @@ Ouvrir `admin.html` (lien « Espace admin » en bas de page) pour ajouter, modif
   3. redéployer.
 
 Les images du dossier `images/` sont des illustrations générées par IA : à remplacer par de vraies photos.
+
+## Demandes des clients
+
+Devis, rendez-vous et dépannages arrivent dans l'onglet **Demandes** de l'espace admin (chiffrés avant stockage).
+Il n'y a pas de notification automatique : le client peut aussi prévenir par WhatsApp.
+Changer `ADMIN_PASSWORD` rend les anciennes demandes illisibles.

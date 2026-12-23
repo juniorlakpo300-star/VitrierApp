@@ -1,7 +1,7 @@
 (() => {
   const $ = selector => document.querySelector(selector);
-  const CATEGORIES = [['fenetre', 'Fenêtres'], ['balcon', 'Balcons'], ['vitrine', 'Vitrines'], ['garde-corps', 'Garde-corps']];
-  const BUILT_IN = ['hero', 'fenetre', 'balcon', 'vitrine', 'garde-corps'].map(name => `images/${name}.webp`);
+  const CATEGORIES = [['fenetre', 'Fenêtres'], ['balcon', 'Balcons'], ['vitrine', 'Vitrines'], ['garde-corps', 'Garde-corps'], ['porte', 'Portes & baies'], ['table', 'Tables'], ['miroir', 'Miroirs'], ['douche', 'Douches']];
+  const BUILT_IN = ['hero', 'fenetre', 'balcon', 'vitrine', 'vitrine-boutique', 'garde-corps', 'balcon-escalier', 'baie-vitree', 'porte', 'douche', 'table', 'miroir'].map(name => `images/${name}.webp`);
   let mode = 'local';
   let draft;
   let password = '';
@@ -18,11 +18,12 @@
   function status(message) { $('#saveStatus').textContent = message; }
   function changed() { dirty = true; status('Modifications non enregistrées'); }
 
-  async function api(path, body) {
+  async function api(path, body, method = 'POST') {
     const response = await fetch(path, {
-      method: 'POST',
+      method,
+      cache: 'no-store',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${encodeURIComponent(password)}` },
-      body: JSON.stringify(body)
+      body: body && JSON.stringify(body)
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || `Erreur ${response.status}`);
@@ -154,7 +155,48 @@
     return [group('Coordonnées', field('Téléphone 1', draft.contact, 'phone', { type: 'tel' }),
       field('Téléphone 2 (facultatif)', draft.contact, 'phone2', { type: 'tel' }),
       field('Numéro WhatsApp (avec indicatif, ex. 225…)', draft.contact, 'whatsapp', { type: 'tel' }),
-      field('Lien Google Maps (https://…)', draft.contact, 'maps', { type: 'url' }))];
+      field('Lien Google Maps (https://…)', draft.contact, 'maps', { type: 'url' }),
+      field('Adresse', draft.contact, 'address'), field('Email (facultatif)', draft.contact, 'email', { type: 'email' }))];
+  }
+
+  const TYPE_LABELS = { devis: 'Devis', 'rendez-vous': 'Rendez-vous', depannage: 'Dépannage' };
+
+  // Un numéro ivoirien à 10 chiffres reçoit l'indicatif 225.
+  const international = phone => { const digits = String(phone).replace(/\D/g, '').replace(/^00/, ''); return digits.length === 10 ? `225${digits}` : digits; };
+
+  function requestCard(item, reload) {
+    const line = (label, value) => value && h('p', {}, h('strong', { textContent: `${label} : ` }), value);
+    return h('article', { className: 'glass item request' },
+      h('div', { className: 'request-head' }, h('span', { className: `badge ${item.type}`, textContent: TYPE_LABELS[item.type] || item.type }),
+        h('small', { textContent: new Date(item.createdAt).toLocaleString('fr-FR') })),
+      h('h3', { textContent: item.name }),
+      line('Téléphone', item.phone), line('Email', item.email), line('Quartier', item.place),
+      line('Date souhaitée', item.date && `${item.date.split('-').reverse().join('/')} ${item.slot}`),
+      h('p', { className: 'request-message', textContent: item.message }),
+      h('div', { className: 'request-actions' },
+        h('a', { className: 'btn btn-primary', href: `tel:+${international(item.phone)}`, textContent: 'Appeler' }),
+        h('a', { className: 'btn btn-glass', href: `https://wa.me/${international(item.phone)}`, target: '_blank', rel: 'noopener noreferrer', textContent: 'WhatsApp' }),
+        h('button', { type: 'button', className: 'text-btn', textContent: 'Supprimer', onclick: async () => {
+          if (!confirm('Supprimer définitivement cette demande ?')) return;
+          try { await api('api/requests', { id: item.id }, 'DELETE'); reload(); } catch (error) { alert(error.message); }
+        } })));
+  }
+
+  function renderRequests() {
+    const box = h('div', { className: 'requests' });
+    const message = text => h('p', { className: 'glass item', textContent: text });
+    if (mode !== 'online') return [message('Les demandes des clients arrivent ici une fois le site en ligne.')];
+    const load = async () => {
+      box.replaceChildren(message('Chargement des demandes…'));
+      try {
+        const data = await api('api/requests', undefined, 'GET');
+        box.replaceChildren(...data.requests.map(item => requestCard(item, load)));
+        if (!data.requests.length) box.append(message('Aucune demande pour le moment.'));
+        if (data.unreadable) box.append(message(`${data.unreadable} ancienne(s) demande(s) illisible(s) : le mot de passe a changé.`));
+      } catch (error) { box.replaceChildren(message(`Impossible de charger : ${error.message}`)); }
+    };
+    load();
+    return [h('button', { type: 'button', className: 'btn btn-glass add', textContent: 'Actualiser', onclick: load }), box];
   }
 
   function renderBackup() {
@@ -181,13 +223,14 @@
     return [group('Sauvegarde', h('div', { className: 'full backup' }, download, reset), h('label', { className: 'full' }, 'Importer une sauvegarde', file))];
   }
 
-  const tabs = { products: 'Produits', gallery: 'Réalisations', texts: 'Textes & accueil', contact: 'Contact', testimonials: 'Avis clients', backup: 'Sauvegarde' };
+  const tabs = { requests: 'Demandes', products: 'Produits', gallery: 'Réalisations', texts: 'Textes & accueil', contact: 'Contact', testimonials: 'Avis clients', backup: 'Sauvegarde' };
 
   function render() {
     $('#tabs').replaceChildren(...Object.entries(tabs).map(([key, text]) => h('button', {
       type: 'button', textContent: text, className: key === current ? 'active' : '', onclick: () => { current = key; render(); }
     })));
-    const view = current === 'texts' ? renderTexts() : current === 'contact' ? renderContact() : current === 'backup' ? renderBackup() : renderList(current);
+    $('.savebar').hidden = current === 'requests';
+    const view = current === 'requests' ? renderRequests() : current === 'texts' ? renderTexts() : current === 'contact' ? renderContact() : current === 'backup' ? renderBackup() : renderList(current);
     $('#panel').replaceChildren(...view);
   }
 
@@ -195,6 +238,10 @@
     $('#login').hidden = true;
     $('#editor').hidden = false;
     $('#save').textContent = mode === 'online' ? 'Publier en ligne' : 'Enregistrer';
+    if (mode === 'online') {
+      current = 'requests';
+      $('#modeNotice').textContent = 'Vous êtes connecté. Les changements publiés sont visibles par tous.';
+    }
     render();
   }
 
@@ -209,6 +256,13 @@
     } catch (error) {
       status(error.name === 'QuotaExceededError' ? 'Espace du navigateur plein : retirez des photos.' : `Échec : ${error.message}`);
     } finally { button.disabled = false; }
+  });
+
+  $('#togglePassword').addEventListener('click', () => {
+    const show = $('#password').type === 'password';
+    $('#password').type = show ? 'text' : 'password';
+    $('#togglePassword').setAttribute('aria-pressed', String(show));
+    $('#togglePassword').setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
   });
 
   $('#login').addEventListener('submit', async event => {

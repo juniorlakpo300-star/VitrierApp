@@ -175,12 +175,44 @@ function renderSavedQuote() {
   }
 }
 
+const LABELS = { devis: 'Demande de devis', 'rendez-vous': 'Demande de rendez-vous', depannage: 'Demande de dépannage' };
+
+// Envoie la demande à la boîte de réception et propose toujours WhatsApp pour prévenir tout de suite.
+async function sendRequest(form, status, data) {
+  const button = form.querySelector('[type="submit"]');
+  button.disabled = true;
+  status.textContent = 'Envoi en cours…';
+  let sent = false;
+  try {
+    const response = await fetch('api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    sent = response.ok;
+  } catch { sent = false; }
+  button.disabled = false;
+
+  const lines = [LABELS[data.type], `Nom : ${data.name}`, `Téléphone : ${data.phone}`,
+    data.place && `Quartier : ${data.place}`, data.date && `Date : ${data.date} ${data.slot || ''}`, data.message].filter(Boolean);
+  const link = document.createElement('a');
+  link.href = `https://wa.me/${String(content.contact.whatsapp).replace(/\D/g, '')}?text=${encodeURIComponent(lines.join('\n'))}`;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.className = 'btn btn-glass whatsapp-send';
+  link.textContent = sent ? 'Prévenir aussi sur WhatsApp' : 'Envoyer par WhatsApp';
+  status.replaceChildren(sent ? 'Demande envoyée. Merci ! ' : 'L’envoi n’a pas abouti. Utilisez WhatsApp : ', link);
+  if (sent) form.reset();
+}
+
 quoteForm.addEventListener('submit', event => {
   event.preventDefault();
-  saveQuote();
-  quoteStatus.textContent = 'Demande enregistrée sur cet appareil.';
+  const quote = saveQuote();
   renderSavedQuote();
-  quoteForm.reset();
+  sendRequest(quoteForm, quoteStatus, { ...quote, type: 'devis' });
+});
+
+const serviceForm = $('#serviceForm');
+$('#serviceDate').min = new Date().toISOString().slice(0, 10);
+serviceForm.addEventListener('submit', event => {
+  event.preventDefault();
+  sendRequest(serviceForm, $('#serviceStatus'), Object.fromEntries(new FormData(serviceForm)));
 });
 
 $('#closeDialog').addEventListener('click', () => dialog.close());
@@ -216,6 +248,11 @@ function renderContent() {
   $('[data-c="phone2"]').hidden = !digits(contact.phone2);
   $('[data-c="phone2"]').href = `tel:+${digits(contact.phone2)}`;
   $('[data-c="phone2"] strong').textContent = contact.phone2;
+  $('[data-c="address"]').textContent = contact.address;
+  $('.address').hidden = !contact.address;
+  $('[data-c="email"]').hidden = !contact.email;
+  $('[data-c="email"]').textContent = contact.email;
+  $('[data-c="email"]').href = `mailto:${contact.email}`;
   $('[data-c="maps"]').href = /^https:\/\//.test(contact.maps) ? contact.maps : 'https://maps.google.com';
   renderGallery();
   renderProducts();

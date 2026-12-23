@@ -24,3 +24,16 @@
   .admin .brand { font-size:1.05rem; }
   .savebar { flex-direction:column; align-items:stretch; text-align:center; }
 }
+.password-field { display:flex; gap:.5rem; align-items:center; margin-top:-.6rem; }
+.password-field input { flex:1; min-width:0; }
+.password-field button { flex:none; width:48px; height:48px; display:grid; place-items:center; border-radius:50%; cursor:pointer; color:var(--blue-deep); background:#fff; border:1px solid rgba(28,78,154,.25); }
+.password-field button[aria-pressed="false"] .slash { display:none; }
+.requests { display:grid; gap:1rem; }
+.request p { margin:.25rem 0; }
+.request-head { display:flex; justify-content:space-between; gap:1rem; align-items:center; flex-wrap:wrap; }
+.request-message { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--text); }
+.request h3 { overflow-wrap:anywhere; }
+.badge { padding:.3rem .8rem; border-radius:var(--r-pill); font-size:.75rem; font-weight:800; color:#fbe7ac; background:#10234a; }
+.badge.depannage { color:#1c1404; background:linear-gradient(135deg,#f7e2a0,#c99a2e); }
+.badge.rendez-vous { color:#0c1220; background:#d5dae4; }
+.request-actions { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-top:.8rem; }
