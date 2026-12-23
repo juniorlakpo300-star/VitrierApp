@@ -3,16 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b0c10" />
+    <meta name="theme-color" content="#cfeafd" />
     <title>Vitrier Prestige | Vitrerie moderne & sur mesure</title>
     <meta name="description" content="Vitrier Prestige conçoit et installe des fenêtres, balcons, vitrines et garde-corps modernes. Demandez votre devis et explorez nos designs." />
     <meta name="keywords" content="vitrier, fenêtre, balcon, garde-corps, vitrine, verre moderne, devis vitrier" />
+    <link rel="preload" href="fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header class="topbar">
       <a class="brand" href="#accueil" aria-label="Vitrier Prestige - accueil">Vitrier <span>Prestige</span></a>
-      <button class="menu-btn" type="button" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+      <button class="menu-btn" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7.2c5-.5 10.8-.3 16-.1M4.2 12.1c4.800.3 10.600.2 15.6-.200M4 17c5.200-.3 10.900 0 16-.100"/></svg></button>
       <nav class="nav" id="nav" aria-label="Navigation principale">
         <a href="#accueil">Accueil</a>
         <a href="#galerie">Réalisations</a>
@@ -23,10 +25,21 @@
       </nav>
     </header>
 
+    <div class="window">
+      <div class="bubbles" aria-hidden="true">
+        <i style="--s:180px;--x:52%;--y:1%;--c:#ffb3a5;--d:13s"></i>
+        <i style="--s:110px;--x:88%;--y:9%;--c:#7fd8da;--d:11s"></i>
+        <i style="--s:260px;--x:-5%;--y:19%;--c:#8fdfe0;--d:17s"></i>
+        <i style="--s:200px;--x:82%;--y:31%;--c:#ffc1b4;--d:15s"></i>
+        <i style="--s:240px;--x:8%;--y:45%;--c:#cbbdff;--d:18s"></i>
+        <i style="--s:220px;--x:70%;--y:57%;--c:#8fdfe0;--d:14s"></i>
+        <i style="--s:190px;--x:2%;--y:70%;--c:#ffb3a5;--d:16s"></i>
+        <i style="--s:250px;--x:76%;--y:82%;--c:#b9d4ff;--d:19s"></i>
+      </div>
     <main>
       <section id="accueil" class="hero section">
         <div class="hero-copy">
-          <p class="chip">VITRERIE • ALUMINIUM • SUR MESURE</p>
+          <p class="chip" data-c="chip">VITRERIE • ALUMINIUM • SUR MESURE</p>
           <h1>Le verre qui transforme <span>vos espaces.</span></h1>
           <p class="hero-lead">Des solutions vitrées modernes, sécurisées et élégantes pour maisons, appartements et commerces.</p>
           <div class="hero-actions">
@@ -39,6 +52,8 @@
             <div><strong>Rapide</strong><span>Accompagnement</span></div>
           </div>
         </div>
+        <div class="hero-side">
+        <figure class="hero-visual"><img src="images/hero.webp" alt="Façade vitrée d'une villa moderne (illustration)" width="1200" height="900" /></figure>
         <aside class="hero-card glass">
           <span class="eyebrow">NOTRE ENGAGEMENT</span>
           <h2>Un projet clair, du premier contact à la pose.</h2>
@@ -49,6 +64,7 @@
             <li>Suivi de votre demande</li>
           </ul>
         </aside>
+        </div>
       </section>
 
       <section id="galerie" class="section">
@@ -122,9 +138,9 @@
           <p>Les coordonnées ci-dessous sont celles actuellement présentes dans le projet.</p>
         </div>
         <div class="contact-grid">
-          <a class="glass contact-card" href="https://wa.me/212600000000" target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><strong>Contacter</strong></a>
-          <a class="glass contact-card" href="tel:+212600000000"><span>Téléphone</span><strong>+212 6 00 00 00 00</strong></a>
-          <a class="glass contact-card" href="https://maps.google.com" target="_blank" rel="noopener noreferrer"><span>Localisation</span><strong>Ouvrir Maps</strong></a>
+          <a class="glass contact-card" data-c="whatsapp" href="https://wa.me/212600000000" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l1.300-4.200A8.200 8.200 0 1 1 8.400 18.800L4 20Z"/><path d="M9 8.500c-.500 2.800 3.300 7 6.400 6.600l.800-1.400-2.200-1.100-.900.9c-1.200-.500-2.200-1.500-2.700-2.700l.9-.9L10.300 7.800 9 8.500Z"/></svg><span>WhatsApp</span><strong>Contacter</strong></a>
+          <a class="glass contact-card" data-c="phone" href="tel:+212600000000"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.500 3.800c1-.300 2.200-.100 2.600.800l1.300 3.100c.300.800-.900 1.600-1.400 2.300 1.100 2.300 2.800 4 5.100 5.100.700-.600 1.400-1.700 2.300-1.400l3 1.300c.9.400 1 1.700.7 2.600-.5 1.500-2 2.500-3.700 2.300C9.600 19 5 14.400 4.100 7.600c-.2-1.700.8-3.300 2.4-3.800Z"/></svg><span>Téléphone</span><strong>+212 6 00 00 00 00</strong></a>
+          <a class="glass contact-card" data-c="maps" href="https://maps.google.com" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21c-3.700-4-6.700-7.500-6.600-11.200C5.500 6 8.400 3.200 12.100 3.200s6.500 2.900 6.500 6.600c0 3.700-2.900 7.200-6.600 11.200Z"/><path d="M12.100 7.400c1.400 0 2.4 1.100 2.4 2.4s-1.100 2.4-2.5 2.400-2.4-1.1-2.4-2.5 1.100-2.3 2.500-2.3Z"/></svg><span>Localisation</span><strong>Ouvrir Maps</strong></a>
         </div>
       </section>
 
@@ -145,13 +161,17 @@
       </section>
     </main>
 
-    <footer class="footer"><span>Vitrier Prestige</span><span>© <span id="year"></span> • Tous droits réservés</span></footer>
+    <footer class="footer"><span>Vitrier Prestige</span><span>© <span id="year"></span> • Tous droits réservés</span><a href="admin.html">Espace admin</a></footer>
+    </div>
 
     <dialog id="productDialog">
-      <button class="dialog-close" id="closeDialog" type="button" aria-label="Fermer">×</button>
+      <button class="dialog-close" id="closeDialog" type="button" aria-label="Fermer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.200 6c3.800 3.600 7.900 7.900 11.700 12M17.800 6.200C14 9.800 10 14 6 17.900"/></svg></button>
       <article id="dialogContent"></article>
     </dialog>
 
+    <script src="data/default-content.js" defer></script>
+    <script src="store.js" defer></script>
     <script src="app.js" defer></script>
+    <script src="effects.js" defer></script>
   </body>
 </html>

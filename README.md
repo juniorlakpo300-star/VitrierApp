@@ -20,3 +20,15 @@ Puis ouvrir [http://localhost:4173](http://localhost:4173).
 - Demande de devis
 - Contact rapide (WhatsApp, téléphone, localisation)
 - Avis clients et section À propos
+
+## Espace admin
+
+Ouvrir `admin.html` (lien « Espace admin » en bas de page) pour ajouter, modifier ou supprimer les produits, réalisations, avis, textes, images et coordonnées.
+
+- **Mode local** (par défaut) : les changements restent dans le navigateur utilisé.
+- **Mode en ligne** (Vercel) : les changements sont publiés pour tous les visiteurs. Il faut :
+  1. dans le projet Vercel, onglet *Storage*, créer un store **Blob** à accès **Public** et le connecter au projet ;
+  2. dans *Settings → Environment Variables*, ajouter `ADMIN_PASSWORD` (10 caractères minimum) ;
+  3. redéployer.
+
+Les images du dossier `images/` sont des illustrations générées par IA : à remplacer par de vraies photos.

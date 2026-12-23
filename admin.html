@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#cfeafd" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Espace admin | Vitrier Prestige</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body class="admin">
+    <header class="topbar">
+      <a class="brand" href="index.html">Vitrier <span>Prestige</span></a>
+      <a class="btn btn-glass" href="index.html">Voir le site</a>
+    </header>
+    <main class="window admin-window">
+      <div class="admin-head">
+        <span class="eyebrow">ESPACE ADMIN</span>
+        <h1>Gérer mon site</h1>
+        <p id="modeNotice" role="status">Chargement…</p>
+      </div>
+      <form id="login" class="glass login" hidden>
+        <label>Mot de passe administrateur<input type="password" id="password" autocomplete="current-password" required /></label>
+        <button class="btn btn-primary" type="submit">Se connecter</button>
+        <p class="status" id="loginStatus" aria-live="polite"></p>
+      </form>
+      <div id="editor" hidden>
+        <nav class="tabs" id="tabs" aria-label="Rubriques"></nav>
+        <div id="panel"></div>
+        <div class="savebar glass">
+          <span class="status" id="saveStatus" aria-live="polite">Aucune modification</span>
+          <button class="btn btn-primary" type="button" id="save">Enregistrer</button>
+        </div>
+      </div>
+    </main>
+    <script src="data/default-content.js" defer></script>
+    <script src="store.js" defer></script>
+    <script src="admin.js" defer></script>
+    <script src="effects.js" defer></script>
+  </body>
+</html>
